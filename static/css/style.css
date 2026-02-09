@@ -1,0 +1,795 @@
+/* style.css - 完整优化版 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Ma Shan Zheng', 'ZCOOL QingKe HuangYou', cursive, sans-serif;
+    background: linear-gradient(135deg, #f8e8ff 0%, #ffe6f2 50%, #e6f3ff 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: #5a3d5c;
+    position: relative;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+}
+
+/* 标题样式 */
+.header {
+    text-align: center;
+    padding: 30px 0;
+    margin-bottom: 40px;
+}
+
+.title {
+    font-size: 4rem;
+    color: #ff6b9d;
+    text-shadow: 3px 3px 6px rgba(255, 107, 157, 0.3);
+    margin-bottom: 10px;
+    animation: heartbeat 1.5s infinite;
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.subtitle {
+    font-size: 1.5rem;
+    color: #8a4baf;
+    opacity: 0.9;
+}
+
+/* 诗句样式 */
+.poem-container {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    padding: 30px;
+    margin: 40px auto;
+    max-width: 800px;
+    box-shadow: 0 10px 30px rgba(138, 75, 175, 0.2);
+    border: 3px solid #ffb8d9;
+    text-align: center;
+}
+
+.poem-text {
+    font-size: 2.2rem;
+    line-height: 1.6;
+    color: #5a3d5c;
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.poem-source {
+    font-size: 1.2rem;
+    color: #8a4baf;
+    margin-top: 20px;
+    font-style: italic;
+}
+
+/* 按钮样式 */
+.btn {
+    background: linear-gradient(45deg, #ff6b9d, #ff8e53);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    font-size: 1.2rem;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    margin: 10px;
+    box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    pointer-events: auto;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(255, 107, 157, 0.6);
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.love-btn {
+    background: linear-gradient(45deg, #ff3366, #ff6b9d);
+}
+
+.secret-btn {
+    background: linear-gradient(45deg, #8a4baf, #c56cf0);
+}
+
+.memory-btn {
+    background: linear-gradient(45deg, #2ecc71, #1abc9c);
+}
+
+.send-btn {
+    background: linear-gradient(45deg, #3498db, #2980b9);
+    width: 100%;
+}
+
+/* 锁定按钮样式 */
+.memory-btn.locked {
+    background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+    cursor: not-allowed;
+    opacity: 0.8;
+    position: relative;
+    overflow: hidden;
+}
+
+.memory-btn.locked:hover {
+    transform: none;
+    box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4);
+}
+
+.memory-btn.locked:after {
+    content: "🔒";
+    position: absolute;
+    right: 15px;
+    animation: lockShake 2s infinite;
+}
+
+@keyframes lockShake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(10deg); }
+    75% { transform: rotate(-10deg); }
+}
+
+/* 爱心按钮活动状态 */
+.love-btn.active {
+    background: linear-gradient(45deg, #27ae60, #2ecc71);
+    animation: pulse-active 2s infinite;
+    position: relative;
+    overflow: hidden;
+}
+
+.love-btn.active:before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.3) 50%,
+        transparent 70%);
+    animation: shine 3s infinite linear;
+}
+
+@keyframes pulse-active {
+    0%, 100% {
+        box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 5px 25px rgba(39, 174, 96, 0.7);
+        transform: scale(1.05);
+    }
+}
+
+@keyframes shine {
+    0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+    100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+}
+
+/* 互动区域 */
+.interaction-area {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 15px;
+    padding: 20px;
+    margin: 30px auto;
+    max-width: 600px;
+    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+}
+
+.snow-counter {
+    font-size: 1.3rem;
+    color: #3498db;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 10px 20px;
+    border-radius: 30px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: 2px solid #3498db;
+    position: relative;
+}
+
+.snow-counter:after {
+    content: "（收集7片解锁回忆）";
+    font-size: 0.8rem;
+    color: #7f8c8d;
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+/* 解锁提示 */
+.unlock-hint {
+    background: linear-gradient(45deg, #d4edda, #c3e6cb);
+    border-radius: 15px;
+    padding: 15px 25px;
+    margin: 20px auto;
+    max-width: 600px;
+    text-align: center;
+    border: 2px solid #28a745;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.unlock-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    font-size: 1.2rem;
+    color: #155724;
+}
+
+.unlock-message i {
+    font-size: 1.5rem;
+    color: #28a745;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* 留言区域 */
+.message-box {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    margin: 40px auto;
+    max-width: 600px;
+    box-shadow: 0 10px 30px rgba(52, 152, 219, 0.2);
+}
+
+.message-box h3 {
+    color: #3498db;
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#senderName, #messageInput {
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-family: inherit;
+    transition: border-color 0.3s;
+}
+
+#senderName:focus, #messageInput:focus {
+    outline: none;
+    border-color: #3498db;
+}
+
+#messageInput {
+    resize: vertical;
+}
+
+/* 更新功能说明样式 */
+.instructions {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    padding: 25px;
+    margin: 40px auto;
+    max-width: 800px;
+    box-shadow: 0 10px 30px rgba(255, 107, 157, 0.2);
+}
+
+.instructions h3 {
+    color: #ff6b9d;
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.instructions ul {
+    list-style: none;
+    padding-left: 20px;
+}
+
+.instructions ul li {
+    margin: 10px 0;
+    padding-left: 5px;
+    line-height: 1.5;
+    font-size: 1.1rem;
+    position: relative;
+}
+
+.instructions ul li:before {
+    content: "•";
+    color: #ff6b9d;
+    font-size: 1.5rem;
+    position: absolute;
+    left: -20px;
+}
+
+.instructions ul li:nth-child(2) {
+    font-weight: bold;
+    color: #e74c3c;
+    animation: highlight 3s infinite;
+}
+
+@keyframes highlight {
+    0%, 100% { color: #e74c3c; }
+    50% { color: #c0392b; }
+}
+
+/* 画布 */
+#snowCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: auto;
+    z-index: 0;
+    cursor: pointer;
+}
+
+/* 模态框 */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(3px);
+}
+
+.modal-content {
+    background: white;
+    margin: 15% auto;
+    padding: 30px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.close {
+    position: absolute;
+    right: 20px;
+    top: 10px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #666;
+    transition: color 0.3s;
+}
+
+.close:hover {
+    color: #ff6b9d;
+}
+
+#secretKey {
+    width: 100%;
+    padding: 15px;
+    margin: 20px 0;
+    border: 2px solid #8a4baf;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    text-align: center;
+}
+
+.hint-text {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+    margin: 10px 0;
+}
+
+/* 爱心动画 */
+@keyframes floatUp {
+    0% {
+        transform: translateY(0) scale(0.5) rotate(0deg);
+        opacity: 0;
+    }
+    15% {
+        opacity: 1;
+        transform: translateY(-30px) scale(1.1) rotate(180deg);
+    }
+    85% {
+        opacity: 1;
+        transform: translateY(-350px) scale(1.3) rotate(360deg);
+    }
+    100% {
+        transform: translateY(-400px) scale(0) rotate(540deg);
+        opacity: 0;
+    }
+}
+
+.heart-particle {
+    position: fixed;
+    font-size: 24px;
+    color: #ff6b9d;
+    pointer-events: none;
+    z-index: 10;
+    animation: floatUp 6s ease-in-out forwards;
+    text-shadow: 0 0 15px rgba(255, 107, 157, 0.7);
+    filter: drop-shadow(0 0 10px rgba(255, 107, 157, 0.8));
+}
+
+/* 雪花点击效果 */
+.snowflake-particle {
+    position: fixed;
+    font-size: 20px;
+    color: #3498db;
+    pointer-events: none;
+    z-index: 10;
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* 音乐控制面板 */
+.music-control-panel {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    min-width: 250px;
+    border: 2px solid #ff6b9d;
+    pointer-events: auto;
+    backdrop-filter: blur(10px);
+}
+
+.music-control {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    justify-content: center;
+}
+
+/* 音乐选择器 */
+.music-selector {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    border-top: 1px solid #eee;
+    margin-top: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.music-selector h4 {
+    color: #8a4baf;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.music-list {
+    margin-bottom: 15px;
+}
+
+.music-item {
+    padding: 12px 15px;
+    margin: 5px 0;
+    background: #f8f9fa;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 2px solid transparent;
+}
+
+.music-item:hover {
+    background: #e8e9fa;
+    transform: translateX(5px);
+}
+
+.music-item.active {
+    background: linear-gradient(45deg, #e6f3ff, #f0f8ff);
+    border-color: #3498db;
+    color: #2980b9;
+}
+
+.music-item i {
+    color: #ff6b9d;
+    width: 20px;
+}
+
+.music-info {
+    display: flex;
+    justify-content: space-between;
+    margin: 15px 0 10px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+#currentMusic {
+    color: #2c3e50;
+    font-weight: bold;
+}
+
+#musicVolume {
+    color: #3498db;
+}
+
+#volumeSlider {
+    width: 100%;
+    height: 8px;
+    -webkit-appearance: none;
+    background: linear-gradient(to right, #ddd, #3498db);
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+}
+
+#volumeSlider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border: 2px solid #3498db;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+#volumeSlider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+}
+
+/* 调整音乐按钮样式 */
+.music-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px solid #ff6b9d;
+    color: #ff6b9d;
+    padding: 10px 15px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 1rem;
+    min-width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    pointer-events: auto;
+}
+
+.music-btn:hover {
+    background: #ff6b9d;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.music-btn i {
+    font-size: 1.1rem;
+}
+
+#musicSelectToggle {
+    background: rgba(138, 75, 175, 0.1);
+    border-color: #8a4baf;
+    color: #8a4baf;
+}
+
+#musicSelectToggle:hover {
+    background: #8a4baf;
+    color: white;
+}
+
+/* 确保其他元素不会被音乐面板遮挡 */
+.container {
+    margin-top: 100px; /* 为音乐面板留出空间 */
+}
+
+/* 状态消息样式 */
+#messageStatus {
+    min-height: 50px;
+    margin-top: 15px;
+}
+
+.status-success {
+    color: #2ecc71;
+    padding: 10px;
+    background: #ecf9f3;
+    border-radius: 5px;
+    text-align: center;
+}
+
+.status-error {
+    color: #e74c3c;
+    padding: 10px;
+    background: #fdedec;
+    border-radius: 5px;
+    text-align: center;
+}
+
+/* 秘密代码结果样式 */
+.secret-success {
+    color: #2ecc71;
+    padding: 15px;
+    background: #ecf9f3;
+    border-radius: 10px;
+    margin-top: 15px;
+    text-align: center;
+}
+
+.secret-error {
+    color: #e74c3c;
+    padding: 15px;
+    background: #fdedec;
+    border-radius: 10px;
+    margin-top: 15px;
+    text-align: center;
+}
+
+.unlock-success {
+    color: #27ae60;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .title {
+        font-size: 2.5rem;
+    }
+
+    .poem-text {
+        font-size: 1.5rem;
+    }
+
+    .btn {
+        padding: 12px 20px;
+        font-size: 1rem;
+    }
+
+    .music-control-panel {
+        left: 20px;
+        right: 20px;
+        min-width: auto;
+    }
+
+    .music-control {
+        flex-wrap: wrap;
+    }
+
+    .container {
+        margin-top: 140px; /* 移动端音乐面板更高 */
+    }
+
+    .interaction-area {
+        padding: 15px;
+    }
+
+    .snow-counter {
+        font-size: 1.1rem;
+        padding: 8px 15px;
+    }
+
+    .instructions ul li {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .title {
+        font-size: 2rem;
+    }
+
+    .poem-container {
+        padding: 20px;
+        margin: 20px auto;
+    }
+
+    .poem-text {
+        font-size: 1.3rem;
+        min-height: 100px;
+    }
+
+    .btn {
+        width: 100%;
+        margin: 5px 0;
+    }
+
+    .modal-content {
+        padding: 20px;
+    }
+}
+
+/* 通知动画 */
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideOut {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(100%); opacity: 0; }
+}
+
+/* 通知样式 */
+.notification {
+    position: fixed;
+    top: 100px;
+    right: 30px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 15px 25px;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+    z-index: 1000;
+    animation: slideIn 0.3s ease;
+    max-width: 350px;
+    word-wrap: break-word;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.notification-success {
+    background: rgba(39, 174, 96, 0.15);
+    border-color: rgba(46, 204, 113, 0.3);
+    color: #2ecc71;
+}
+
+.notification-error {
+    background: rgba(231, 76, 60, 0.15);
+    border-color: rgba(231, 76, 60, 0.3);
+    color: #e74c3c;
+}
+
+.notification-info {
+    background: rgba(52, 152, 219, 0.15);
+    border-color: rgba(52, 152, 219, 0.3);
+    color: #3498db;
+}

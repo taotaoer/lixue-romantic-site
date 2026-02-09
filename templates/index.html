@@ -1,0 +1,248 @@
+<!-- index.html.txt -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>❤️ 给李雪的浪漫礼物 ❤️</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 画布 -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- 音频播放器 -->
+    <audio id="bgMusic" loop>
+        <source src="{{ url_for('static', filename='music/bg_music.mp3') }}" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+
+    <!-- 音乐控制面板 -->
+    <div class="music-control-panel">
+        <div class="music-control">
+            <button id="musicToggle" class="music-btn">
+                <i class="fas fa-music"></i> <span id="musicStatus">开启音乐</span>
+            </button>
+            <button id="muteToggle" class="music-btn">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            <button id="musicSelectToggle" class="music-btn">
+                <i class="fas fa-list-music"></i> 选择音乐
+            </button>
+        </div>
+
+        <!-- 音乐选择器 -->
+        <div id="musicSelector" class="music-selector" style="display: none;">
+            <h4><i class="fas fa-music"></i> 选择背景音乐</h4>
+            <div id="musicList" class="music-list">
+                {% for music in music_list %}
+                <div class="music-item {% if loop.first %}active{% endif %}"
+                     data-filename="{{ music.filename }}">
+                    <i class="fas fa-play"></i>
+                    <span>{{ music.name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="music-info">
+                <span id="currentMusic">当前：{{ music_list[0].name if music_list else '默认背景音乐' }}</span>
+                <span id="musicVolume">音量: <span id="volumeValue">30</span>%</span>
+            </div>
+            <input type="range" id="volumeSlider" min="0" max="100" value="30">
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 标题 -->
+        <div class="header">
+            <h1 class="title animate-heartbeat">❤️ 李雪 ❤️</h1>
+            <p class="subtitle">你是我生命中最美的风景</p>
+        </div>
+
+        <!-- 诗句展示 -->
+        <div class="poem-container">
+            <p id="poem" class="poem-text"></p>
+            <div class="poem-source">—— 我们的约定</div>
+        </div>
+
+        <!-- 互动区域 -->
+        <div class="interaction-area">
+            <div class="snow-counter">
+                <i class="fas fa-snowflake"></i>
+                <span id="snowCount">0</span> 片雪花
+            </div>
+
+            <!-- 简化的爱心按钮 -->
+            <button class="btn love-btn" id="heartGeneratorBtn" onclick="toggleHeartGenerator()">
+                <i class="fas fa-heart"></i> 发送爱心
+            </button>
+
+            <button class="btn secret-btn" onclick="showSecretInput()">
+                <i class="fas fa-key"></i> 我们的秘密代码
+            </button>
+
+            <!-- 回忆按钮 - 根据是否解锁显示不同样式 -->
+            <button id="memoryBtn" class="btn memory-btn {% if not memory_unlocked %}locked{% endif %}"
+                    onclick="handleMemoryBtnClick()">
+                {% if memory_unlocked %}
+                <i class="fas fa-book"></i> 我们的回忆
+                {% else %}
+                <i class="fas fa-lock"></i> 我们的回忆（点击7片雪花或输入秘密代码解锁）
+                {% endif %}
+            </button>
+        </div>
+
+        <!-- 解锁提示 -->
+        <div id="unlockHint" class="unlock-hint" style="display: none;">
+            <div class="unlock-message">
+                <i class="fas fa-unlock-alt"></i>
+                <span>回忆功能已解锁！现在可以查看我们的美好回忆了。</span>
+            </div>
+        </div>
+
+        <!-- 留言区域 -->
+        <div class="message-box">
+            <h3><i class="fas fa-envelope"></i> 写给我的话</h3>
+            <div class="input-group">
+                <input type="text" id="senderName" placeholder="你的名字（可选）" maxlength="20">
+                <textarea id="messageInput" placeholder="在这里写下你想对我说的话..." rows="4"></textarea>
+                <button class="btn send-btn" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i> 发送留言
+                </button>
+            </div>
+            <div id="messageStatus"></div>
+        </div>
+
+        <!-- 秘密输入框 -->
+        <div id="secretModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeSecretModal()">&times;</span>
+                <h3>🔐 输入秘密代码</h3>
+                <p>输入我们的特殊日期或秘密代码...</p>
+                <p class="hint-text"><small>✨ 提示：可以尝试输入我们在一起的日子 ✨</small></p>
+                <input type="text" id="secretKey" placeholder="例如：20231225">
+                <button onclick="checkSecret()" class="btn">解锁</button>
+                <div id="secretResult"></div>
+            </div>
+        </div>
+
+        <!-- 功能说明 -->
+        <div class="instructions">
+            <h3><i class="fas fa-lightbulb"></i> 使用说明</h3>
+            <ul>
+                <li>❄️ 点击飘落的雪花进行收集（收集7片可解锁回忆功能）</li>
+                <li>🔓 解锁方式：收集7片雪花或输入正确密码</li>
+                <li>❤️ 点击"发送爱心"按钮，爱心会以优雅的方式一个个出现</li>
+                <li>📝 在下方写下留言，会永久保存</li>
+                <li>🎵 点击右上角选择背景音乐</li>
+                <li>🔐 试试输入你们的特殊日期（可解锁回忆功能）</li>
+                <li>📸 解锁后可在"我们的回忆"页面上传照片</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- JavaScript文件 -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // 设置全局音乐状态
+        window.musicState = {
+            isPlaying: localStorage.getItem('musicPlaying') === 'true' || false,
+            currentMusic: localStorage.getItem('currentMusic') || 'bg_music.mp3',
+            volume: localStorage.getItem('musicVolume') || 30,
+            isMuted: localStorage.getItem('musicMuted') === 'true' || false
+        };
+
+        // 设置回忆功能解锁状态
+        window.memoryUnlocked = { memory_unlocked};
+
+        // 用户是否已解锁回忆功能（从服务器获取最新状态）
+        async function checkMemoryUnlockStatus() {
+            try {
+                const response = await fetch('/api/check_memory_lock');
+                const data = await response.json();
+                window.memoryUnlocked = data.unlocked;
+
+                // 更新按钮状态
+                updateMemoryButton();
+
+                return data.unlocked;
+            } catch (error) {
+                console.error('检查解锁状态失败:', error);
+                return window.memoryUnlocked;
+            }
+        }
+
+        // 更新回忆按钮状态
+        function updateMemoryButton() {
+            const memoryBtn = document.getElementById('memoryBtn');
+            if (!memoryBtn) return;
+
+            if (window.memoryUnlocked) {
+                memoryBtn.innerHTML = '<i class="fas fa-book"></i> 我们的回忆';
+                memoryBtn.classList.remove('locked');
+                memoryBtn.title = '点击查看我们的美好回忆';
+
+                // 显示解锁提示
+                const unlockHint = document.getElementById('unlockHint');
+                if (unlockHint) {
+                    unlockHint.style.display = 'block';
+                    setTimeout(() => {
+                        unlockHint.style.display = 'none';
+                    }, 5000);
+                }
+            } else {
+                memoryBtn.innerHTML = '<i class="fas fa-lock"></i> 我们的回忆（点击7片雪花或输入密码解锁）';
+                memoryBtn.classList.add('locked');
+                memoryBtn.title = '需要收集7片雪花或输入密码解锁';
+            }
+        }
+
+        // 处理回忆按钮点击
+        function handleMemoryBtnClick() {
+            if (window.memoryUnlocked) {
+                // 已解锁，跳转到回忆页面
+                window.location.href = '/memories';
+            } else {
+                // 未解锁，显示提示
+                showNotification('请先收集7片雪花或输入正确密码解锁回忆功能！', 'info');
+            }
+        }
+
+        // 解锁回忆功能
+        async function unlockMemory(unlockType) {
+            try {
+                const response = await fetch('/api/unlock_memory', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        type: unlockType
+                    })
+                });
+
+                if (response.ok) {
+                    window.memoryUnlocked = true;
+                    updateMemoryButton();
+
+                    // 显示解锁成功通知
+                    showNotification(`🎉 回忆功能已通过${unlockType}解锁！现在可以查看我们的回忆了。`, 'success');
+
+                    return true;
+                }
+            } catch (error) {
+                console.error('解锁失败:', error);
+                return false;
+            }
+        }
+
+        // 页面加载时检查解锁状态
+        document.addEventListener('DOMContentLoaded', function() {
+            checkMemoryUnlockStatus();
+            updateMemoryButton();
+        });
+    </script>
+</body>
+</html>

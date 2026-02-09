@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 时光记忆 - 给李雪</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/memories.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <!-- 引入SortableJS库实现拖拽 -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <!-- 引入Flatpickr日期选择器 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/zh.js"></script>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <div id="particles-js"></div>
+
+    <!-- 返回按钮 -->
+    <a href="/" class="back-btn">
+        <i class="fas fa-arrow-left"></i> 返回主页
+    </a>
+
+    <!-- 音频播放器 -->
+    <audio id="bgMusic" loop>
+        <source src="{{ url_for('static', filename='music/bg_music.mp3') }}" type="audio/mpeg">
+        您的浏览器不支持音频元素。
+    </audio>
+
+    <!-- 音乐控制面板 -->
+    <div class="music-control-panel">
+        <div class="music-control">
+            <button id="musicToggle" class="music-btn">
+                <i class="fas fa-music"></i> <span id="musicStatus">开启音乐</span>
+            </button>
+            <button id="muteToggle" class="music-btn">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            <button id="musicSelectToggle" class="music-btn">
+                <i class="fas fa-list-music"></i> 选择音乐
+            </button>
+        </div>
+
+        <!-- 音乐选择器 -->
+        <div id="musicSelector" class="music-selector" style="display: none;">
+            <h4><i class="fas fa-music"></i> 选择背景音乐</h4>
+            <div id="musicList" class="music-list">
+                {% for music in music_list %}
+                <div class="music-item {% if loop.first %}active{% endif %}"
+                     data-filename="{{ music.filename }}">
+                    <i class="fas fa-play"></i>
+                    <span>{{ music.name }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="music-info">
+                <span id="currentMusic">当前：{{ music_list[0].name if music_list else '默认背景音乐' }}</span>
+                <span id="musicVolume">音量: <span id="volumeValue">30</span>%</span>
+            </div>
+            <input type="range" id="volumeSlider" min="0" max="100" value="30">
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 标题 -->
+        <div class="header">
+            <div class="header-content">
+                <h1 class="title">✨ 时光记忆 ✨</h1>
+                <p class="subtitle">那些与你共度的美好瞬间</p>
+                <div class="header-decoration">
+                    <div class="decoration-line"></div>
+                    <i class="fas fa-heart"></i>
+                    <div class="decoration-line"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计信息 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="messageCount">0</h3>
+                    <p>条留言</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-image"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="photoCount">0</h3>
+                    <p>张照片</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 上传卡片 -->
+        <div class="upload-card">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>上传我们的回忆</h3>
+                </div>
+                <div class="card-subtitle">记录每一个美好瞬间</div>
+            </div>
+
+            <form id="uploadForm" enctype="multipart/form-data" class="upload-form">
+                <div class="form-group">
+                    <label for="mediaInput" class="form-label">
+                        <i class="fas fa-file-upload"></i> 选择文件
+                    </label>
+                    <input type="file" id="mediaInput" accept="image/*,video/*" required>
+                    <div class="file-hint">
+                        <small>支持：JPG, PNG, GIF, MP4, MOV, AVI | 最大50MB</small>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mediaCaption" class="form-label">
+                            <i class="fas fa-quote-left"></i> 描述
+                        </label>
+                        <textarea id="mediaCaption" placeholder="写下这张照片/视频的故事..." rows="2"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customDate" class="form-label">
+                            <i class="fas fa-calendar-alt"></i> 拍摄日期
+                        </label>
+                        <input type="text" id="customDate" class="date-input" placeholder="选择日期">
+                    </div>
+                </div>
+
+                <button type="submit" class="upload-btn">
+                    <i class="fas fa-upload"></i>
+                    <span>上传回忆</span>
+                </button>
+            </form>
+            <div id="uploadStatus" class="upload-status"></div>
+        </div>
+
+        <!-- 画廊控制 -->
+        <div class="gallery-controls">
+            <div class="controls-header">
+                <h3><i class="fas fa-images"></i> 回忆画廊</h3>
+                <div class="controls-actions">
+                    <button id="toggleEditMode" class="control-btn edit-btn">
+                        <i class="fas fa-edit"></i> 编辑模式
+                    </button>
+                    <button id="saveLayout" class="control-btn save-btn" style="display: none;" disabled>
+                        <i class="fas fa-save"></i> 保存更改
+                    </button>
+                    <button id="exitEdit" class="control-btn exit-btn" style="display: none;">
+                        <i class="fas fa-times"></i> 退出编辑
+                    </button>
+                </div>
+            </div>
+            <div class="edit-hint" id="editHint" style="display: none;">
+                <i class="fas fa-info-circle"></i>
+                拖拽调整顺序 | 点击 <i class="fas fa-edit"></i> 编辑 | 点击 <i class="fas fa-trash"></i> 删除
+            </div>
+        </div>
+
+        <!-- 照片墙 -->
+        <div class="photo-gallery">
+            <div id="photosContainer" class="photos-masonry">
+                {% if photos %}
+                    {% for photo in photos %}
+                    <div class="media-card" data-id="{{ photo.id }}" data-order="{{ photo.display_order }}">
+                        <div class="media-wrapper">
+                            {% if photo.media_type == 'video' %}
+                            <div class="video-container">
+                                <video class="media-content" controls preload="metadata">
+                                    <source src="{{ url_for('uploaded_file', filename=photo.filename) }}" type="video/mp4">
+                                    您的浏览器不支持视频播放。
+                                </video>
+                                <div class="play-btn">
+                                    <i class="fas fa-play"></i>
+                                </div>
+                            </div>
+                            <div class="media-badge video-badge">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            {% else %}
+                            <div class="image-container">
+                                <img class="media-content"
+                                     src="{{ url_for('uploaded_file', filename=photo.filename) }}"
+                                     alt="{{ photo.caption }}"
+                                     loading="lazy">
+                                <div class="image-overlay"></div>
+                            </div>
+                            <div class="media-badge photo-badge">
+                                <i class="fas fa-image"></i>
+                            </div>
+                            {% endif %}
+                            <div class="media-overlay" style="display: none;">
+                                <button class="edit-caption-btn" data-id="{{ photo.id }}" title="编辑">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="delete-media-btn" data-id="{{ photo.id }}" title="删除">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="media-info">
+                            {% if photo.caption %}
+                            <p class="media-caption">{{ photo.caption }}</p>
+                            {% endif %}
+                            <div class="media-meta">
+                                <div class="media-date">
+                                    <i class="fas fa-calendar"></i>
+                                    {% if photo.custom_date %}
+                                    <span>{{ photo.custom_date.strftime('%Y年%m月%d日') }}</span>
+                                    {% else %}
+                                    <span>{{ photo.created_at.strftime('%Y年%m月%d日') }}</span>
+                                    {% endif %}
+                                </div>
+                                <small class="upload-time">上传于{{ photo.created_at.strftime('%m月%d日') }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-gallery">
+                        <div class="empty-icon">
+                            <i class="fas fa-images"></i>
+                        </div>
+                        <h4>还没有回忆</h4>
+                        <p>上传第一张照片或视频，开始记录我们的故事</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 留言墙 -->
+        <div class="messages-section">
+            <div class="section-header">
+                <h3><i class="fas fa-comment-heart"></i> 爱的留言</h3>
+                <div class="section-subtitle">这里记录着我们的每一次心动</div>
+            </div>
+            <div id="messagesContainer" class="messages-wall">
+                {% if messages %}
+                    {% for msg in messages %}
+                    <div class="message-bubble" data-id="{{ msg.id }}">
+                        <button class="delete-message-btn" data-id="{{ msg.id }}" title="删除留言">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <div class="bubble-header">
+                            <span class="message-sender">{{ msg.sender if msg.sender else '神秘人' }}</span>
+                            <span class="message-time">{{ msg.created_at.strftime('%m月%d日 %H:%M') }}</span>
+                        </div>
+                        <div class="bubble-content">{{ msg.content }}</div>
+                        <div class="bubble-tail"></div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-messages">
+                        <i class="fas fa-comment-slash"></i>
+                        <p>还没有留言，快来说点什么吧</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 编辑模态框 -->
+        <div id="editModal" class="modal">
+            <div class="modal-content edit-modal">
+                <div class="modal-header">
+                    <h3><i class="fas fa-edit"></i> 编辑回忆</h3>
+                    <span class="close" onclick="closeEditModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editMediaId">
+                    <div class="form-group">
+                        <label for="editCaptionText" class="form-label">
+                            <i class="fas fa-quote-left"></i> 描述
+                        </label>
+                        <textarea id="editCaptionText" placeholder="更新描述..." rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="editCustomDate" class="form-label">
+                            <i class="fas fa-calendar-alt"></i> 拍摄日期
+                        </label>
+                        <input type="text" id="editCustomDate" class="date-input" placeholder="选择日期">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button onclick="saveEdit()" class="btn save-btn">
+                        <i class="fas fa-save"></i> 保存更改
+                    </button>
+                    <button onclick="closeEditModal()" class="btn cancel-btn">
+                        <i class="fas fa-times"></i> 取消
+                    </button>
+                </div>
+                <div id="editStatus" class="edit-status"></div>
+            </div>
+        </div>
+
+        <!-- 删除确认模态框 -->
+        <div id="deleteModal" class="modal">
+            <div class="modal-content delete-modal">
+                <div class="modal-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> 确认删除</h3>
+                    <span class="close" onclick="closeDeleteModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="warning-icon">
+                        <i class="fas fa-trash-alt"></i>
+                    </div>
+                    <p>确定要删除这个回忆吗？</p>
+                    <p class="warning-text">此操作不可撤销，所有相关数据将被永久删除。</p>
+                    <input type="hidden" id="deleteMediaId">
+                </div>
+                <div class="modal-footer">
+                    <button onclick="confirmDelete()" class="btn danger-btn">
+                        <i class="fas fa-trash"></i> 确认删除
+                    </button>
+                    <button onclick="closeDeleteModal()" class="btn cancel-btn">
+                        <i class="fas fa-times"></i> 取消
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 删除留言确认模态框 -->
+        <div id="deleteMessageModal" class="modal">
+            <div class="modal-content delete-modal">
+                <div class="modal-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> 确认删除留言</h3>
+                    <span class="close" onclick="closeDeleteMessageModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="warning-icon">
+                        <i class="fas fa-comment-slash"></i>
+                    </div>
+                    <p>确定要删除这条留言吗？</p>
+                    <p class="warning-text">此操作不可撤销，留言将被永久删除。</p>
+                    <input type="hidden" id="deleteMessageId">
+                </div>
+                <div class="modal-footer">
+                    <button onclick="confirmDeleteMessage()" class="btn danger-btn">
+                        <i class="fas fa-trash"></i> 确认删除
+                    </button>
+                    <button onclick="closeDeleteMessageModal()" class="btn cancel-btn">
+                        <i class="fas fa-times"></i> 取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="page-footer">
+        <div class="footer-content">
+            <p>❤️ 每一个回忆，都是爱你的证据 ❤️</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript文件 -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/memories.js') }}"></script>
+    <!-- 粒子背景库 -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // 设置全局音乐状态
+        window.musicState = {
+            isPlaying: localStorage.getItem('musicPlaying') === 'true' || false,
+            currentMusic: localStorage.getItem('currentMusic') || 'bg_music.mp3',
+            volume: localStorage.getItem('musicVolume') || 30,
+            isMuted: localStorage.getItem('musicMuted') === 'true' || false
+        };
+
+        // 确保用户已解锁回忆功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 检查是否已解锁，如果未解锁则重定向回主页
+            async function checkUnlockStatus() {
+                try {
+                    const response = await fetch('/api/check_memory_lock');
+                    const data = await response.json();
+
+                    if (!data.unlocked) {
+                        // 如果未解锁，重定向到主页
+                        window.location.href = '/';
+                    }
+                } catch (error) {
+                    console.error('检查解锁状态失败:', error);
+                }
+            }
+
+            checkUnlockStatus();
+
+            // 初始化日期选择器
+            if (typeof initDatePickers === 'function') {
+                initDatePickers();
+            }
+
+            // 初始化粒子背景
+            initParticles();
+        });
+
+        // 初始化粒子背景
+        function initParticles() {
+            if (typeof particlesJS !== 'undefined') {
+                particlesJS('particles-js', {
+                    particles: {
+                        number: { value: 50, density: { enable: true, value_area: 800 } },
+                        color: { value: ["#ff6b9d", "#8a4baf", "#3498db", "#2ecc71"] },
+                        shape: { type: "circle" },
+                        opacity: { value: 0.3, random: true },
+                        size: { value: 3, random: true },
+                        line_linked: { enable: false },
+                        move: { enable: true, speed: 1, direction: "none", random: true }
+                    },
+                    interactivity: {
+                        detect_on: "canvas",
+                        events: { onhover: { enable: true, mode: "repulse" } }
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
